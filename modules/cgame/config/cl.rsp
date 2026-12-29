@@ -1,0 +1,12 @@
+/nologo
+/showIncludes
+/TC
+/O2
+/GL
+/GS
+/MT
+/Dinline=__inline
+/Iinclude
+/Isrc/client/cgame/bindings
+/Isrc/qcommon/bindings/default
+/Isrc

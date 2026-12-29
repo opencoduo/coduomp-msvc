@@ -1,0 +1,9 @@
+/nologo
+/O2
+/MT
+/W3
+/DNDEBUG
+/DWIN32
+/D_WINDOWS
+/DWWW_WIN_ASYNC
+/Isrc/libwww

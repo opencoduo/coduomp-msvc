@@ -1,0 +1,22 @@
+#include "backend.h"
+
+void R_InitFreeType(void)
+{
+    registeredFontCount = 0;
+    asianFontLoaded = qfalse;
+}
+
+/* Sources: CoDUOMP.exe 0x004e9440..0x004e944c and
+ * 0x004e9450..0x004e945c.
+ * The same-module Mac R_DoneFreeType and R_InitFreeType bodies perform these
+ * same two stores, and its RE_Shutdown/R_Init call graph fixes their lifecycle
+ * roles. Windows LTCG inlines the resets at 0x004c51ec and 0x004c5001. The
+ * formerly assigned one-byte RET records at 0x004c5590/0x004c55a0 have no
+ * references and do not match the Mac function behavior; their old names were
+ * therefore erroneous. The two true Windows bodies are identical, so their
+ * individual address-to-name ordering is not behaviorally distinguishable. */
+void R_DoneFreeType(void)
+{
+    registeredFontCount = 0;
+    asianFontLoaded = qfalse;
+}

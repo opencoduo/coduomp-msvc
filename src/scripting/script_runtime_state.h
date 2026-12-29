@@ -1,0 +1,46 @@
+#ifndef SCRIPT_RUNTIME_STATE_H
+#define SCRIPT_RUNTIME_STATE_H
+
+#include "qcommon/script_runtime_types.h"
+#include "qcommon/script_types.h"
+
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+extern int32_t script_debugReportMode;
+extern qboolean script_runtimeDeveloperScriptFlag;
+extern int32_t script_developerEnabled;
+extern uint8_t script_scriptsLoading;
+extern uint8_t script_loadingAnimTree;
+extern uint16_t script_scriptHandles;
+extern uint16_t script_codeObject;
+extern uint16_t script_animTreeRoot;
+
+void ScriptRuntime_ResetValueRuntime(void);
+qboolean ScriptRuntime_PruneGameVariableArray(uint16_t handle);
+void ScriptRuntime_SetObjectFieldValue(int32_t classNum,
+                                       int32_t objectNum,
+                                       int32_t fieldIndex,
+                                       VariableValue *value);
+void ScriptRuntime_GetObjectFieldValue(int32_t classNum,
+                                       int32_t objectNum,
+                                       int32_t fieldIndex,
+                                       VariableValue *value);
+
+void Scr_Init(int32_t debugReport, int32_t developerScript,
+              int32_t developer);
+void Scr_Shutdown(void);
+void Scr_Abort(void);
+void Scr_SetLoading(int32_t enabled);
+void Scr_AllocGameVariable(void);
+void Scr_FreeGameVariable(qboolean shutdown);
+void Scr_GetChecksum(uint32_t checksum[3]);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

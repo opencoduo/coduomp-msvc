@@ -1,0 +1,352 @@
+; Names imported from mss32.dll by retail CoDUOMP.exe (its import table), in table order.
+; Form: C symbol == import name (the DLL exports decorated names). module.mk turns
+; each line into a stub mss32.dll export; LINK writes the import library.
+LIBRARY mss32.dll
+EXPORTS
+    AIL_set_sample_ms_position@8 == _AIL_set_sample_ms_position@8
+    AIL_start_3D_sample@4 == _AIL_start_3D_sample@4
+    AIL_end_sample@4 == _AIL_end_sample@4
+    AIL_enumerate_3D_providers@12 == _AIL_enumerate_3D_providers@12
+    AIL_set_sample_adpcm_block_size@8 == _AIL_set_sample_adpcm_block_size@8
+    AIL_set_3D_position@16 == _AIL_set_3D_position@16
+    AIL_allocate_3D_sample_handle@4 == _AIL_allocate_3D_sample_handle@4
+    AIL_set_3D_sample_offset@8 == _AIL_set_3D_sample_offset@8
+    AIL_open_stream@12 == _AIL_open_stream@12
+    AIL_set_3D_sample_playback_rate@8 == _AIL_set_3D_sample_playback_rate@8
+    AIL_end_3D_sample@4 == _AIL_end_3D_sample@4
+    AIL_set_3D_sample_volume@8 == _AIL_set_3D_sample_volume@8
+    AIL_stop_3D_sample@4 == _AIL_stop_3D_sample@4
+    AIL_set_stream_ms_position@8 == _AIL_set_stream_ms_position@8
+    AIL_open_3D_provider@4 == _AIL_open_3D_provider@4
+    AIL_resume_3D_sample@4 == _AIL_resume_3D_sample@4
+    AIL_3D_position@16 == _AIL_3D_position@16
+    AIL_stream_status@4 == _AIL_stream_status@4
+    AIL_sample_playback_rate@4 == _AIL_sample_playback_rate@4
+    AIL_set_preference@8 == _AIL_set_preference@8
+    AIL_sample_volume_pan@12 == _AIL_sample_volume_pan@12
+    AIL_set_3D_sample_preference@12 == _AIL_set_3D_sample_preference@12
+    AIL_minimum_sample_buffer_size@12 == _AIL_minimum_sample_buffer_size@12
+    AIL_sample_ms_position@12 == _AIL_sample_ms_position@12
+    AIL_release_sample_handle@4 == _AIL_release_sample_handle@4
+    AIL_set_DirectSound_HWND@8 == _AIL_set_DirectSound_HWND@8
+    AIL_3D_sample_length@4 == _AIL_3D_sample_length@4
+    AIL_set_redist_directory@4 == _AIL_set_redist_directory@4
+    AIL_sample_buffer_ready@4 == _AIL_sample_buffer_ready@4
+    AIL_3D_sample_playback_rate@4 == _AIL_3D_sample_playback_rate@4
+    AIL_close_3D_provider@4 == _AIL_close_3D_provider@4
+    AIL_stream_playback_rate@4 == _AIL_stream_playback_rate@4
+    AIL_set_file_callbacks@16 == _AIL_set_file_callbacks@16
+    AIL_start_stream@4 == _AIL_start_stream@4
+    AIL_stream_volume_pan@12 == _AIL_stream_volume_pan@12
+    AIL_set_sample_type@12 == _AIL_set_sample_type@12
+    AIL_last_error@0 == _AIL_last_error@0
+    AIL_set_stream_volume_pan@12 == _AIL_set_stream_volume_pan@12
+    AIL_set_3D_distance_factor@8 == _AIL_set_3D_distance_factor@8
+    AIL_3D_sample_volume@4 == _AIL_3D_sample_volume@4
+    AIL_pause_stream@8 == _AIL_pause_stream@8
+    AIL_set_sample_address@12 == _AIL_set_sample_address@12
+    AIL_set_3D_sample_info@8 == _AIL_set_3D_sample_info@8
+    AIL_start_sample@4 == _AIL_start_sample@4
+    AIL_process_digital_audio@24 == _AIL_process_digital_audio@24
+    AIL_WAV_info@8 == _AIL_WAV_info@8
+    AIL_set_stream_loop_count@8 == _AIL_set_stream_loop_count@8
+    AIL_set_sample_playback_rate@8 == _AIL_set_sample_playback_rate@8
+    AIL_set_sample_loop_count@8 == _AIL_set_sample_loop_count@8
+    AIL_set_3D_room_type@8 == _AIL_set_3D_room_type@8
+    AIL_stream_ms_position@12 == _AIL_stream_ms_position@12
+    AIL_stop_sample@4 == _AIL_stop_sample@4
+    AIL_init_sample@4 == _AIL_init_sample@4
+    AIL_allocate_sample_handle@4 == _AIL_allocate_sample_handle@4
+    AIL_3D_sample_status@4 == _AIL_3D_sample_status@4
+    AIL_resume_sample@4 == _AIL_resume_sample@4
+    AIL_set_sample_reverb_levels@12 == _AIL_set_sample_reverb_levels@12
+    AIL_3D_sample_offset@4 == _AIL_3D_sample_offset@4
+    AIL_shutdown@0 == _AIL_shutdown@0
+    AIL_set_sample_volume_pan@12 == _AIL_set_sample_volume_pan@12
+    AIL_close_stream@4 == _AIL_close_stream@4
+    AIL_set_3D_sample_loop_count@8 == _AIL_set_3D_sample_loop_count@8
+    AIL_set_stream_playback_rate@8 == _AIL_set_stream_playback_rate@8
+    AIL_sample_status@4 == _AIL_sample_status@4
+    AIL_3D_provider_attribute@12 == _AIL_3D_provider_attribute@12
+    AIL_size_processed_digital_audio@16 == _AIL_size_processed_digital_audio@16
+    AIL_set_stream_reverb_levels@12 == _AIL_set_stream_reverb_levels@12
+    AIL_set_3D_sample_distances@12 == _AIL_set_3D_sample_distances@12
+    AIL_open_digital_driver@16 == _AIL_open_digital_driver@16
+    AIL_startup@0 == _AIL_startup@0
+    AIL_digital_CPU_percent@4 == _AIL_digital_CPU_percent@4
+    AIL_set_3D_sample_effects_level@8 == _AIL_set_3D_sample_effects_level@8
+    AIL_set_3D_provider_preference@12 == _AIL_set_3D_provider_preference@12
+    AIL_set_digital_master_room_type@8 == _AIL_set_digital_master_room_type@8
+    AIL_sample_position@4 == _AIL_sample_position@4
+    AIL_load_sample_buffer@16 == _AIL_load_sample_buffer@16
+; Placeholder exports (not Miles names: the period mss32.dll is not available here). An import's hint
+; word is its index in the DLL's sorted export-name table. Retail's hints (26..342) show the real DLL
+; exported at least 343 names; these 267 placeholders sit between the imported names so every
+; import keeps retail's hint. module.mk exports each as a cdecl stub; no import pulls one.
+PLACEHOLDER AIL_A000
+PLACEHOLDER AIL_A001
+PLACEHOLDER AIL_A002
+PLACEHOLDER AIL_A003
+PLACEHOLDER AIL_A004
+PLACEHOLDER AIL_A005
+PLACEHOLDER AIL_A006
+PLACEHOLDER AIL_A007
+PLACEHOLDER AIL_A008
+PLACEHOLDER AIL_A009
+PLACEHOLDER AIL_A010
+PLACEHOLDER AIL_A011
+PLACEHOLDER AIL_A012
+PLACEHOLDER AIL_A013
+PLACEHOLDER AIL_A014
+PLACEHOLDER AIL_A015
+PLACEHOLDER AIL_A016
+PLACEHOLDER AIL_A017
+PLACEHOLDER AIL_A018
+PLACEHOLDER AIL_A019
+PLACEHOLDER AIL_A020
+PLACEHOLDER AIL_A021
+PLACEHOLDER AIL_A022
+PLACEHOLDER AIL_A023
+PLACEHOLDER AIL_A024
+PLACEHOLDER AIL_A025
+PLACEHOLDER _AIL_3D_provider_attributeA000
+PLACEHOLDER _AIL_3D_provider_attributeA001
+PLACEHOLDER _AIL_3D_provider_attributeA002
+PLACEHOLDER _AIL_3D_provider_attributeA003
+PLACEHOLDER _AIL_3D_provider_attributeA004
+PLACEHOLDER _AIL_3D_provider_attributeA005
+PLACEHOLDER _AIL_3D_provider_attributeA006
+PLACEHOLDER _AIL_3D_sample_lengthA000
+PLACEHOLDER _AIL_3D_sample_lengthA001
+PLACEHOLDER _AIL_3D_sample_lengthA002
+PLACEHOLDER _AIL_3D_sample_volumeA000
+PLACEHOLDER _AIL_3D_sample_volumeA001
+PLACEHOLDER _AIL_3D_sample_volumeA002
+PLACEHOLDER _AIL_3D_sample_volumeA003
+PLACEHOLDER _AIL_3D_sample_volumeA004
+PLACEHOLDER _AIL_3D_sample_volumeA005
+PLACEHOLDER _AIL_3D_sample_volumeA006
+PLACEHOLDER _AIL_3D_sample_volumeA007
+PLACEHOLDER _AIL_3D_sample_volumeA008
+PLACEHOLDER _AIL_3D_sample_volumeA009
+PLACEHOLDER _AIL_3D_sample_volumeA010
+PLACEHOLDER _AIL_3D_sample_volumeA011
+PLACEHOLDER _AIL_3D_sample_volumeA012
+PLACEHOLDER _AIL_3D_sample_volumeA013
+PLACEHOLDER _AIL_3D_sample_volumeA014
+PLACEHOLDER _AIL_3D_sample_volumeA015
+PLACEHOLDER _AIL_3D_sample_volumeA016
+PLACEHOLDER _AIL_3D_sample_volumeA017
+PLACEHOLDER _AIL_WAV_infoA000
+PLACEHOLDER _AIL_WAV_infoA001
+PLACEHOLDER _AIL_WAV_infoA002
+PLACEHOLDER _AIL_WAV_infoA003
+PLACEHOLDER _AIL_allocate_3D_sample_handleA000
+PLACEHOLDER _AIL_allocate_sample_handleA000
+PLACEHOLDER _AIL_allocate_sample_handleA001
+PLACEHOLDER _AIL_allocate_sample_handleA002
+PLACEHOLDER _AIL_allocate_sample_handleA003
+PLACEHOLDER _AIL_allocate_sample_handleA004
+PLACEHOLDER _AIL_allocate_sample_handleA005
+PLACEHOLDER _AIL_allocate_sample_handleA006
+PLACEHOLDER _AIL_allocate_sample_handleA007
+PLACEHOLDER _AIL_close_3D_providerA000
+PLACEHOLDER _AIL_close_3D_providerA001
+PLACEHOLDER _AIL_close_3D_providerA002
+PLACEHOLDER _AIL_close_3D_providerA003
+PLACEHOLDER _AIL_close_streamA000
+PLACEHOLDER _AIL_close_streamA001
+PLACEHOLDER _AIL_close_streamA002
+PLACEHOLDER _AIL_close_streamA003
+PLACEHOLDER _AIL_close_streamA004
+PLACEHOLDER _AIL_close_streamA005
+PLACEHOLDER _AIL_close_streamA006
+PLACEHOLDER _AIL_close_streamA007
+PLACEHOLDER _AIL_close_streamA008
+PLACEHOLDER _AIL_digital_CPU_percentA000
+PLACEHOLDER _AIL_digital_CPU_percentA001
+PLACEHOLDER _AIL_digital_CPU_percentA002
+PLACEHOLDER _AIL_digital_CPU_percentA003
+PLACEHOLDER _AIL_digital_CPU_percentA004
+PLACEHOLDER _AIL_digital_CPU_percentA005
+PLACEHOLDER _AIL_digital_CPU_percentA006
+PLACEHOLDER _AIL_end_sampleA000
+PLACEHOLDER _AIL_end_sampleA001
+PLACEHOLDER _AIL_enumerate_3D_providersA000
+PLACEHOLDER _AIL_enumerate_3D_providersA001
+PLACEHOLDER _AIL_enumerate_3D_providersA002
+PLACEHOLDER _AIL_enumerate_3D_providersA003
+PLACEHOLDER _AIL_enumerate_3D_providersA004
+PLACEHOLDER _AIL_enumerate_3D_providersA005
+PLACEHOLDER _AIL_enumerate_3D_providersA006
+PLACEHOLDER _AIL_enumerate_3D_providersA007
+PLACEHOLDER _AIL_enumerate_3D_providersA008
+PLACEHOLDER _AIL_enumerate_3D_providersA009
+PLACEHOLDER _AIL_enumerate_3D_providersA010
+PLACEHOLDER _AIL_enumerate_3D_providersA011
+PLACEHOLDER _AIL_enumerate_3D_providersA012
+PLACEHOLDER _AIL_enumerate_3D_providersA013
+PLACEHOLDER _AIL_enumerate_3D_providersA014
+PLACEHOLDER _AIL_enumerate_3D_providersA015
+PLACEHOLDER _AIL_enumerate_3D_providersA016
+PLACEHOLDER _AIL_enumerate_3D_providersA017
+PLACEHOLDER _AIL_enumerate_3D_providersA018
+PLACEHOLDER _AIL_enumerate_3D_providersA019
+PLACEHOLDER _AIL_init_sampleA000
+PLACEHOLDER _AIL_last_errorA000
+PLACEHOLDER _AIL_last_errorA001
+PLACEHOLDER _AIL_load_sample_bufferA000
+PLACEHOLDER _AIL_load_sample_bufferA001
+PLACEHOLDER _AIL_load_sample_bufferA002
+PLACEHOLDER _AIL_load_sample_bufferA003
+PLACEHOLDER _AIL_load_sample_bufferA004
+PLACEHOLDER _AIL_load_sample_bufferA005
+PLACEHOLDER _AIL_load_sample_bufferA006
+PLACEHOLDER _AIL_load_sample_bufferA007
+PLACEHOLDER _AIL_load_sample_bufferA008
+PLACEHOLDER _AIL_load_sample_bufferA009
+PLACEHOLDER _AIL_load_sample_bufferA010
+PLACEHOLDER _AIL_minimum_sample_buffer_sizeA000
+PLACEHOLDER _AIL_minimum_sample_buffer_sizeA001
+PLACEHOLDER _AIL_minimum_sample_buffer_sizeA002
+PLACEHOLDER _AIL_open_3D_providerA000
+PLACEHOLDER _AIL_open_digital_driverA000
+PLACEHOLDER _AIL_open_digital_driverA001
+PLACEHOLDER _AIL_pause_streamA000
+PLACEHOLDER _AIL_process_digital_audioA000
+PLACEHOLDER _AIL_process_digital_audioA001
+PLACEHOLDER _AIL_process_digital_audioA002
+PLACEHOLDER _AIL_process_digital_audioA003
+PLACEHOLDER _AIL_process_digital_audioA004
+PLACEHOLDER _AIL_process_digital_audioA005
+PLACEHOLDER _AIL_process_digital_audioA006
+PLACEHOLDER _AIL_process_digital_audioA007
+PLACEHOLDER _AIL_process_digital_audioA008
+PLACEHOLDER _AIL_process_digital_audioA009
+PLACEHOLDER _AIL_process_digital_audioA010
+PLACEHOLDER _AIL_process_digital_audioA011
+PLACEHOLDER _AIL_process_digital_audioA012
+PLACEHOLDER _AIL_process_digital_audioA013
+PLACEHOLDER _AIL_process_digital_audioA014
+PLACEHOLDER _AIL_process_digital_audioA015
+PLACEHOLDER _AIL_process_digital_audioA016
+PLACEHOLDER _AIL_process_digital_audioA017
+PLACEHOLDER _AIL_process_digital_audioA018
+PLACEHOLDER _AIL_process_digital_audioA019
+PLACEHOLDER _AIL_process_digital_audioA020
+PLACEHOLDER _AIL_process_digital_audioA021
+PLACEHOLDER _AIL_process_digital_audioA022
+PLACEHOLDER _AIL_process_digital_audioA023
+PLACEHOLDER _AIL_process_digital_audioA024
+PLACEHOLDER _AIL_process_digital_audioA025
+PLACEHOLDER _AIL_process_digital_audioA026
+PLACEHOLDER _AIL_process_digital_audioA027
+PLACEHOLDER _AIL_process_digital_audioA028
+PLACEHOLDER _AIL_process_digital_audioA029
+PLACEHOLDER _AIL_process_digital_audioA030
+PLACEHOLDER _AIL_process_digital_audioA031
+PLACEHOLDER _AIL_process_digital_audioA032
+PLACEHOLDER _AIL_process_digital_audioA033
+PLACEHOLDER _AIL_process_digital_audioA034
+PLACEHOLDER _AIL_process_digital_audioA035
+PLACEHOLDER _AIL_process_digital_audioA036
+PLACEHOLDER _AIL_process_digital_audioA037
+PLACEHOLDER _AIL_process_digital_audioA038
+PLACEHOLDER _AIL_process_digital_audioA039
+PLACEHOLDER _AIL_process_digital_audioA040
+PLACEHOLDER _AIL_process_digital_audioA041
+PLACEHOLDER _AIL_process_digital_audioA042
+PLACEHOLDER _AIL_process_digital_audioA043
+PLACEHOLDER _AIL_process_digital_audioA044
+PLACEHOLDER _AIL_process_digital_audioA045
+PLACEHOLDER _AIL_process_digital_audioA046
+PLACEHOLDER _AIL_process_digital_audioA047
+PLACEHOLDER _AIL_process_digital_audioA048
+PLACEHOLDER _AIL_process_digital_audioA049
+PLACEHOLDER _AIL_process_digital_audioA050
+PLACEHOLDER _AIL_process_digital_audioA051
+PLACEHOLDER _AIL_process_digital_audioA052
+PLACEHOLDER _AIL_release_sample_handleA000
+PLACEHOLDER _AIL_release_sample_handleA001
+PLACEHOLDER _AIL_release_sample_handleA002
+PLACEHOLDER _AIL_resume_sampleA000
+PLACEHOLDER _AIL_resume_sampleA001
+PLACEHOLDER _AIL_sample_buffer_readyA000
+PLACEHOLDER _AIL_sample_buffer_readyA001
+PLACEHOLDER _AIL_sample_buffer_readyA002
+PLACEHOLDER _AIL_sample_positionA000
+PLACEHOLDER _AIL_sample_statusA000
+PLACEHOLDER _AIL_sample_statusA001
+PLACEHOLDER _AIL_sample_volume_panA000
+PLACEHOLDER _AIL_sample_volume_panA001
+PLACEHOLDER _AIL_sample_volume_panA002
+PLACEHOLDER _AIL_sample_volume_panA003
+PLACEHOLDER _AIL_sample_volume_panA004
+PLACEHOLDER _AIL_sample_volume_panA005
+PLACEHOLDER _AIL_sample_volume_panA006
+PLACEHOLDER _AIL_sample_volume_panA007
+PLACEHOLDER _AIL_sample_volume_panA008
+PLACEHOLDER _AIL_sample_volume_panA009
+PLACEHOLDER _AIL_sample_volume_panA010
+PLACEHOLDER _AIL_set_3D_distance_factorA000
+PLACEHOLDER _AIL_set_3D_distance_factorA001
+PLACEHOLDER _AIL_set_3D_provider_preferenceA000
+PLACEHOLDER _AIL_set_3D_room_typeA000
+PLACEHOLDER _AIL_set_3D_sample_effects_levelA000
+PLACEHOLDER _AIL_set_3D_sample_effects_levelA001
+PLACEHOLDER _AIL_set_3D_sample_infoA000
+PLACEHOLDER _AIL_set_3D_sample_loop_countA000
+PLACEHOLDER _AIL_set_3D_sample_loop_countA001
+PLACEHOLDER _AIL_set_3D_sample_volumeA000
+PLACEHOLDER _AIL_set_3D_sample_volumeA001
+PLACEHOLDER _AIL_set_3D_sample_volumeA002
+PLACEHOLDER _AIL_set_3D_sample_volumeA003
+PLACEHOLDER _AIL_set_3D_sample_volumeA004
+PLACEHOLDER _AIL_set_DirectSound_HWNDA000
+PLACEHOLDER _AIL_set_DirectSound_HWNDA001
+PLACEHOLDER _AIL_set_DirectSound_HWNDA002
+PLACEHOLDER _AIL_set_DirectSound_HWNDA003
+PLACEHOLDER _AIL_set_digital_master_room_typeA000
+PLACEHOLDER _AIL_set_digital_master_room_typeA001
+PLACEHOLDER _AIL_set_digital_master_room_typeA002
+PLACEHOLDER _AIL_set_file_callbacksA000
+PLACEHOLDER _AIL_set_file_callbacksA001
+PLACEHOLDER _AIL_set_file_callbacksA002
+PLACEHOLDER _AIL_set_file_callbacksA003
+PLACEHOLDER _AIL_set_file_callbacksA004
+PLACEHOLDER _AIL_set_file_callbacksA005
+PLACEHOLDER _AIL_set_sample_adpcm_block_sizeA000
+PLACEHOLDER _AIL_set_sample_adpcm_block_sizeA001
+PLACEHOLDER _AIL_set_sample_loop_countA000
+PLACEHOLDER _AIL_set_sample_playback_rateA000
+PLACEHOLDER _AIL_set_sample_playback_rateA001
+PLACEHOLDER _AIL_set_sample_typeA000
+PLACEHOLDER _AIL_set_sample_typeA001
+PLACEHOLDER _AIL_set_sample_volume_panA000
+PLACEHOLDER _AIL_set_sample_volume_panA001
+PLACEHOLDER _AIL_set_sample_volume_panA002
+PLACEHOLDER _AIL_set_sample_volume_panA003
+PLACEHOLDER _AIL_set_sample_volume_panA004
+PLACEHOLDER _AIL_set_sample_volume_panA005
+PLACEHOLDER _AIL_set_stream_loop_countA000
+PLACEHOLDER _AIL_set_stream_playback_rateA000
+PLACEHOLDER _AIL_set_stream_playback_rateA001
+PLACEHOLDER _AIL_set_stream_reverb_levelsA000
+PLACEHOLDER _AIL_set_stream_reverb_levelsA001
+PLACEHOLDER _AIL_set_stream_volume_panA000
+PLACEHOLDER _AIL_set_stream_volume_panA001
+PLACEHOLDER _AIL_set_stream_volume_panA002
+PLACEHOLDER _AIL_set_stream_volume_panA003
+PLACEHOLDER _AIL_start_3D_sampleA000
+PLACEHOLDER _AIL_start_sampleA000
+PLACEHOLDER _AIL_start_streamA000
+PLACEHOLDER _AIL_stop_3D_sampleA000
+PLACEHOLDER _AIL_stop_sampleA000
+PLACEHOLDER _AIL_stop_sampleA001
+PLACEHOLDER _AIL_stop_sampleA002
+PLACEHOLDER _AIL_stop_sampleA003
+PLACEHOLDER _AIL_stop_sampleA004
+PLACEHOLDER _AIL_stream_playback_rateA000
+PLACEHOLDER _AIL_stream_playback_rateA001
+PLACEHOLDER _AIL_stream_statusA000
+PLACEHOLDER _AIL_stream_statusA001

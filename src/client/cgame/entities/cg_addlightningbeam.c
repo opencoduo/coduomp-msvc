@@ -1,0 +1,55 @@
+// Source: uo_cgame_mp_x86.dll 0x3001f3c0..0x3001f46c
+
+#include "../client_recovered.h"
+
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
+#include "math/vector_macros.h"
+
+/*
+ * CG_Beam (0x3001f3c0) — build one RT_BEAM render entity from a
+ * source effect object's two endpoints and submit it to the current render scene.
+ * PerpendicularVector takes a vec3 and
+ * returns a perpendicular vec3 and calls nothing — contradicted by the CALL to
+ * cgame_syscall here. The behavior is exactly the trap-0x3d refEntity submit
+ * pattern shared with CG_AddFadeRGB (0x3002abc0).
+ *
+ * Register-argument ABI (proven from the sole caller at 0x300234e6): the source
+ * object arrives in EDX (`MOV EDX,ESI ; CALL 0x3001f3c0`), where ESI is the effect
+ * entity the caller's per-type render dispatcher is processing. Modeled as the
+ * leading pointer parameter `src`.
+ *
+ * Notes:
+ *   - The identity matrix is written field-by-field: the diagonal elements
+ *     [B+0x1c]/[B+0x2c]/[B+0x3c] get 1.0f (0x3f800000, held in ECX); all other axis
+ *     slots and nonNormalizedAxes were already zero from the REP STOSD and are
+ *     re-cleared with EAX=0. re.origin/re.oldorigin are dword-for-dword copies of
+ *     the source's two vec3 fields (raw MOV, no FP), so they carry over verbatim.
+ *   - The entry `MOV [B+0xa8], __security_cookie` / trailing reload and
+ *     CALL __security_check_cookie (0x30061639) are the MSVC /GS stack-cookie
+ *     guard, not source-level behavior; omitted from the C body.
+ *   - `PUSH 0x3d ; CALL [cgame_syscall] ; ADD ESP,8` is the cdecl trap call with
+ *     exactly one pointer argument, expressed via trap_R_AddRefEntityToScene.
+ *
+ * The sole caller passes its centity_t directly. The accessed +0x18/+0x5c
+ * vectors are that record's already-proven currentState.pos.trBase and origin2
+ * fields, not its distinct interpolated lerpOrigin at +0x208.
+ */
+
+void CG_Beam(const centity_t *src)
+{
+    const entityState_t *s1;
+    refEntity_t ent;
+
+    s1 = &src->currentState;
+
+    memset(&ent, 0, sizeof(ent));
+    VectorCopy(s1->pos.trBase, ent.origin);
+    VectorCopy(s1->origin2, ent.oldorigin);
+    AxisClear(ent.axis);
+    ent.reType = RT_BEAM;
+    ent.renderfx = RF_NOSHADOW;
+
+    trap_R_AddRefEntityToScene(&ent);
+}

@@ -1,0 +1,32 @@
+#include "com_sprintf.h"
+
+#include <stdarg.h>
+#include <stdio.h>
+
+
+/* Source: CoDUOMP.exe 0x0044fa30..0x0044fa49.
+ * Source: uo_cgame_mp_x86.dll 0x3004e820..0x3004e839.
+ * Source: uo_ui_mp_x86.dll 0x40006850..0x40006869.
+ * Source: uo_game_mp_x86.dll 0x20058040..0x20058059.
+ * Source: coduo_lnxded 0x08086c8e..0x08086ccb.
+ * Source: game.mp.uo.i386.so 0x000937e5..0x00093832.
+ * Name: exact same-module Mac client/game symbol Com_sprintf.
+ *
+ * The four Windows wrapper bodies are instruction-identical after their call
+ * displacements are normalized. Their embedded legacy _vsnprintf bodies are
+ * likewise instruction-identical. Both Linux bodies call vsnprintf@plt and
+ * then perform the same forced final-byte store and return forwarding. */
+int32_t Com_sprintf(char *destination, size_t destinationSize,
+                    const char *format, ...)
+{
+    int32_t result;
+    va_list arguments;
+
+    va_start(arguments, format);
+    result = _vsnprintf(destination, destinationSize, format, arguments);
+    va_end(arguments);
+
+
+    destination[destinationSize - 1] = '\0';
+    return result;
+}

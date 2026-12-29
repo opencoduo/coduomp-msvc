@@ -1,0 +1,179 @@
+#include "console.h"
+#include "qcommon/q_memory.h"
+
+#include "../platform/crt_boundary.h"
+
+#include <string.h>
+
+/* Original command-completion scratch state at CoDUOMP.exe 0x008ce4d8,
+ * 0x008ce0c8, and 0x008ce0d8. CompleteCommand selects the prefix and clears
+ * the count before enumerating command and cvar names through FindMatches.
+ * Quake 3 file statics: the region-1 name hash gives retail's order. */
+static const char *completionString;
+static int32_t matchCount;
+static char shortestMatch[CON_COMPLETION_MATCH_SIZE];
+
+/* Source: CoDUOMP.exe 0x0040dd50..0x0040dde6.
+ * Name and signature: exact same-module Mac symbol FindMatches. */
+void FindMatches(const char *candidate)
+{
+    const int32_t prefixLength = (int32_t)strlen(completionString);
+    int32_t commonLength;
+
+    if (Q_stricmpn(candidate, completionString, prefixLength) != 0)
+        return;
+
+    ++matchCount;
+    if (matchCount == 1) {
+        strncpy(shortestMatch, candidate,
+                CON_COMPLETION_MATCH_SIZE - 1);
+        shortestMatch[CON_COMPLETION_MATCH_SIZE - 1] = '\0';
+        return;
+    }
+
+    commonLength = 0;
+    while (candidate[commonLength] != '\0' &&
+           coduo_crt_tolower(
+               (int32_t)(signed char)shortestMatch[commonLength]) ==
+               coduo_crt_tolower(
+                   (int32_t)(signed char)candidate[commonLength])) {
+        ++commonLength;
+    }
+    shortestMatch[commonLength] = '\0';
+}
+
+/* Source: CoDUOMP.exe 0x0040ddf0..0x0040de25.
+ * Evidence: repaired function record.
+ * Name and signature: exact same-module Mac symbol PrintMatches. */
+void PrintMatches(const char *candidate)
+{
+    const int32_t prefixLength =
+        (int32_t)strlen(shortestMatch);
+
+    if (Q_stricmpn(candidate, shortestMatch, prefixLength) == 0)
+        Com_Printf("    %s\n", candidate);
+}
+
+/* Source: CoDUOMP.exe 0x0040de30..0x0040de8c.
+ * Evidence: repaired function record.
+ * Name and signature: exact same-module Mac symbol PrintCvarMatches. */
+void PrintCvarMatches(const char *candidate)
+{
+    const int32_t prefixLength =
+        (int32_t)strlen(shortestMatch);
+
+    if (Q_stricmpn(candidate, shortestMatch, prefixLength) == 0) {
+        Com_Printf("    ^7%s = ^5%s^0\n", candidate, Cvar_VariableString(candidate));
+    }
+}
+
+/* Source: CoDUOMP.exe 0x0040de90..0x0040e057.
+ * Name and signature: exact same-module Mac symbol keyConcatArgs. Q_strcat is
+ * expanded inline four times in the Windows body. */
+void keyConcatArgs(void)
+{
+    int32_t i;
+    const char *arg;
+
+    for (i = 1; i < Cmd_Argc(); i++) {
+        Q_strcat(g_consoleField.buffer, sizeof(g_consoleField.buffer), " ");
+        arg = Cmd_Argv(i);
+        while (*arg) {
+            if (*arg == ' ') {
+                Q_strcat(g_consoleField.buffer, sizeof(g_consoleField.buffer), "\"");
+                break;
+            }
+            arg++;
+        }
+        Q_strcat(g_consoleField.buffer, sizeof(g_consoleField.buffer), Cmd_Argv(i));
+        if (*arg == ' ')
+            Q_strcat(g_consoleField.buffer, sizeof(g_consoleField.buffer), "\"");
+    }
+}
+
+/* Source: CoDUOMP.exe 0x0040e060..0x0040e0a1.
+ * Name and signature: exact same-module Mac symbol ConcatRemaining. */
+void ConcatRemaining(const char *source, const char *separator)
+{
+    const char *remaining = strstr(source, separator);
+
+    if (remaining == NULL) {
+        keyConcatArgs();
+        return;
+    }
+
+    Q_strcat(g_consoleField.buffer, sizeof(g_consoleField.buffer),
+             remaining + strlen(separator));
+}
+
+/* Source: CoDUOMP.exe 0x0040e0b0..0x0040e355.
+ * Name and signature: exact same-module Mac symbol CompleteCommand. */
+void CompleteCommand(void)
+{
+    char *command;
+    console_input_field_t originalField;
+
+    /* Retail 0x0040e0bc indexes past one leading slash. */
+    command = &g_consoleField.buffer[g_consoleField.buffer[0] == '/' || g_consoleField.buffer[0] == '\\'];
+
+    if (coduo_crt_strnicmp(command, "pb_", 3) == 0) {
+        char punkBusterCommand[CON_PB_COMMAND_BUFFER_SIZE];
+
+        Q_strncpyz(punkBusterCommand, command, CON_INPUT_BUFFER_SIZE);
+        if (coduo_crt_strnicmp(punkBusterCommand, "pb_sv_", 6) == 0) {
+            PbServerCompleteCommand(punkBusterCommand,
+                                    CON_INPUT_BUFFER_SIZE - 1);
+        } else {
+            PbClientCompleteCommand(punkBusterCommand,
+                                    CON_INPUT_BUFFER_SIZE - 1);
+        }
+
+        Com_sprintf(g_consoleField.buffer, CON_INPUT_BUFFER_SIZE,
+                    "\\%s", punkBusterCommand);
+        g_consoleField.cursor = (int32_t)strlen(g_consoleField.buffer);
+        Field_AdjustScroll(&g_consoleField);
+        return;
+    }
+
+    Cmd_TokenizeString(g_consoleField.buffer);
+    completionString = Cmd_Argv(0);
+    if (*completionString == '\\' || *completionString == '/')
+        ++completionString;
+
+    matchCount = 0;
+    shortestMatch[0] = '\0';
+    if (strlen(completionString) == 0)
+        return;
+
+    Cmd_CommandCompletion(FindMatches);
+    Cvar_CommandCompletion(FindMatches);
+    if (matchCount == 0)
+        return;
+
+    /* Retail 0x0040e252 copies the field through Com_Memcpy and formats the
+     * shortest match separately in each branch. */
+    Com_Memcpy(&originalField, &g_consoleField, sizeof(originalField));
+
+    if (matchCount == 1) {
+        Com_sprintf(g_consoleField.buffer, CON_INPUT_BUFFER_SIZE,
+                    "\\%s", shortestMatch);
+        if (Cmd_Argc() == 1) {
+            Q_strcat(g_consoleField.buffer, CON_INPUT_BUFFER_SIZE, " ");
+        } else {
+            ConcatRemaining(originalField.buffer, completionString);
+        }
+        g_consoleField.cursor = (int32_t)strlen(g_consoleField.buffer);
+        Field_AdjustScroll(&g_consoleField);
+        return;
+    }
+
+    Com_sprintf(g_consoleField.buffer, CON_INPUT_BUFFER_SIZE,
+                "\\%s", shortestMatch);
+    g_consoleField.cursor = (int32_t)strlen(g_consoleField.buffer);
+    ConcatRemaining(originalField.buffer, completionString);
+    Field_AdjustScroll(&g_consoleField);
+
+    Com_Printf("]%s\n", g_consoleField.buffer);
+    Cmd_CommandCompletion(PrintMatches);
+    Cvar_CommandCompletion(PrintCvarMatches);
+}

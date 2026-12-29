@@ -1,0 +1,22 @@
+/* Retail cgame cg_hudelem translation unit: the module units in retail address order. */
+#include "client/cgame/hud/cg_hudelemstringwidth.c"
+#include "client/cgame/hud/cg_gethudelemtime.c"
+#include "client/cgame/hud/cg_hudelemtimerstring.c"
+#include "client/cgame/hud/cg_hudelemtenthstimerstring.c"
+#include "client/cgame/hud/cg_hudelemshaderwidth.c"
+#include "client/cgame/hud/cg_hudelemshaderheight.c"
+#include "client/cgame/hud/cg_hudelemwidth.c"
+#include "client/cgame/hud/cg_hudelemheight.c"
+#include "client/cgame/hud/cg_hudelemx.c"
+#include "client/cgame/hud/cg_hudelemy.c"
+#include "client/cgame/hud/cg_consolidatehudelemtext.c"
+#include "client/cgame/hud/cg_gethudeleminfo.c"
+#include "client/cgame/hud/cg_drawhudelemstring.c"
+#pragma optimize("p", on)
+#include "client/cgame/hud/cg_drawhudelemclock.c"
+#pragma optimize("", on)
+#include "client/cgame/hud/cg_drawhudelemshader.c"
+#include "client/cgame/hud/cg_drawsinglehudelem.c"
+#include "client/cgame/hud/hudelemsortcompare.c"
+#include "client/cgame/hud/cg_getsortedhudelems.c"
+#include "client/cgame/hud/cg_drawhudelems.c"

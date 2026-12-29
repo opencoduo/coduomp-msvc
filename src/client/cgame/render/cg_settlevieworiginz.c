@@ -1,0 +1,61 @@
+// Source: uo_cgame_mp_x86.dll 0x3003f9a0..0x3003f9e5
+
+#include "client/cgame/client_recovered.h"
+#include "client/cgame/globals.h"
+
+#include <string.h>
+
+/*
+ * CG_StepOffset — a no-arg, no-return helper that applies a time-decaying
+ * subtraction to the view-origin Z (cg.refdef.vieworg[2], 0x30487a98) over a fixed
+ * 100 ms settle window. It is called once, at the tail of the view-kick evaluator
+ * FUN_3003fb60 (0x3003ff59), immediately after that function has ADDed the kick
+ * envelope onto cg.refdef.vieworg[2]; this call fades the residual back out.
+ *
+ * Mechanics (exact byte decode):
+ *   elapsed = cg.time - lastStamp                       (0x304831b0 - 0x304879dc)
+ *   if (elapsed < 0)  lastStamp = cg.time;   // clock reset/rollback: re-baseline;
+ *                                            // elapsed stays < 0 so still < 100.
+ *   if (elapsed < 100) {
+ *       cg.refdef.vieworg[2] -= (float)(100 - elapsed) * envelope * 0.01f;
+ *   }
+ *   // elapsed >= 100 -> the settle window has expired, do nothing (JGE return).
+ *
+ * The JNS at 0x3003f9b1 only re-baselines the stamp on a negative delta and does
+ * NOT skip the math (EAX is left negative, so the CMP EAX,0x64 / JGE still falls
+ * through into the subtract). FSUBR computes mem - st = viewOrgZ - product, so the
+ * scaled envelope is subtracted from the view Z. The weight (100 - elapsed)/100
+ * decays linearly from 1.0 at elapsed 0 to 0.0 at elapsed 100 ms.
+ *
+ * Globals:
+ *   cg.time                         0x304831b0  current cgame time (ms)
+ *   cg.stepTime  0x304879dc  the cg.time stamp of the last update
+ *   cg.stepChange  0x304879d8  the float envelope amplitude
+ *   floatOneHundredth 0x3007bdb4  0.01f (bits 0x3c23d70a)
+ *   cg.refdef.vieworg[2]             0x30487a98  view-origin Z (the settled quantity)
+ * These are the same envelope/stamp pair CG_EntityEvent (0x30022810) maintains for
+ * the weapon-changed / low-ammo warning event (0x91); this helper reads them to
+ * bleed the effect out of the view origin.
+ * It was matched only
+ * by byte size (win 0x45 == corpus 0x45), which the naming rules forbid, and the
+ * machine code contradicts it outright: this is not a console command handler (no
+ * argc/argv, no Cmd_* calls, no vehicle-slot state) — it is a void(void) float
+ * routine that decays cg.refdef.vieworg[2] over time. CG_StepOffset is a
+ * behavioral name; the exact original CoD symbol is not proven.
+ */
+enum {
+    WEAPON_CHANGE_VIEW_SETTLE_TIME = 100 /* ms */
+};
+
+void CG_StepOffset(void)
+{
+    int timeDelta;
+
+    timeDelta = cg.time - cg.stepTime;
+    if (timeDelta < 0) {
+        cg.stepTime = cg.time;
+    }
+    if (timeDelta < WEAPON_CHANGE_VIEW_SETTLE_TIME) {
+        cg.refdef.vieworg[2] -= (WEAPON_CHANGE_VIEW_SETTLE_TIME - timeDelta) * cg.stepChange * 0.01f;
+    }
+}

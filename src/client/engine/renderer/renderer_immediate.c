@@ -1,0 +1,199 @@
+#include "backend.h"
+#include "qcommon/q_memory.h"
+
+#include "gl_api.h"
+#include "gl_state.h"
+#include "../system_fatal.h"
+
+#include <stddef.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* The Windows helpers multiply by the exact 255.0f constant and pass the x87
+ * value through MSVC's integer conversion helper before storing AL. */
+#define RB_COLOR_BYTE(component_) \
+    ((uint8_t)(int32_t)((component_) * 255.0f))
+
+/* Source: CoDUOMP.exe 0x004e7910..0x004e7af3.
+ * Name and source boundary: exact same-module Mac symbol
+ * RB_BeginImmediateMode. The Windows body proves the 8192-entry, 32-byte
+ * vertex store and the client-array state installed below. */
+void RB_BeginImmediateMode(void)
+{
+    if (tr.debugState.immediateVertices == NULL) {
+        tr.debugState.immediateVertices = Z_MallocInternal(
+            tr.debugState.immediateVertexCapacity *
+            sizeof(*tr.debugState.immediateVertices));
+    }
+
+    tr.debugState.immediateColor[0] = UINT8_MAX;
+    tr.debugState.immediateColor[1] = UINT8_MAX;
+    tr.debugState.immediateColor[2] = UINT8_MAX;
+    tr.debugState.immediateColor[3] = UINT8_MAX;
+    tr.debugState.immediatePrimitiveMode = 0;
+    tr.debugState.immediateLineWidth = 0.0f;
+    tr.debugState.immediateTexCoord[0] = 0.0f;
+    tr.debugState.immediateTexCoord[1] = 0.0f;
+
+    RB_SelectStorage(R_STATIC_VERTEX_MEMORY_HUNK);
+    RB_EndMultitexture();
+    GL_ClientState(GLS_CLIENT_TEXCOORD0_ARRAY |
+                   GLS_CLIENT_COLOR_ARRAY |
+                   GLS_CLIENT_VERTEX_ARRAY);
+    R_FogOff();
+
+    qglTexCoordPointer(2, GL_FLOAT,
+                       (int32_t)sizeof(*tr.debugState.immediateVertices),
+                       tr.debugState.immediateVertices[0].texCoord);
+    qglColorPointer(4, GL_UNSIGNED_BYTE,
+                    (int32_t)sizeof(*tr.debugState.immediateVertices),
+                    tr.debugState.immediateVertices[0].color);
+    qglNormal3f(0.0f, 0.0f, 1.0f);
+    qglVertexPointer(RB_IMMEDIATE_VERTEX_COMPONENTS, GL_FLOAT,
+                     (int32_t)sizeof(*tr.debugState.immediateVertices),
+                     tr.debugState.immediateVertices[0].xyz);
+    tr.debugState.immediateModeActive = qtrue;
+}
+
+/* Source: CoDUOMP.exe 0x004e7b00..0x004e7b23. Name:
+ * exact same-module Mac symbol RB_EndImmediateMode. */
+void RB_EndImmediateMode(void)
+{
+    tr.debugState.immediateModeActive = qfalse;
+    R_FogOn();
+    qglVertexPointer(RB_IMMEDIATE_VERTEX_COMPONENTS, GL_FLOAT, 0, tess.xyz);
+}
+
+/* Source: CoDUOMP.exe 0x004e7b30..0x004e7b35. Recovered from the executable
+ * gap; exact same-module Mac symbol RB_glBegin. */
+void RB_glBegin(uint32_t mode)
+{
+    tr.debugState.immediatePrimitiveMode = mode;
+}
+
+/* Source: CoDUOMP.exe 0x004e7b40..0x004e7b69. Recovered from the executable
+ * gap; exact same-module Mac symbol RB_glEnd. */
+void RB_glEnd(void)
+{
+    qglDrawArrays(tr.debugState.immediatePrimitiveMode, 0,
+                  tr.debugState.immediateVertexCount);
+    tr.debugState.immediateVertexCount = 0;
+    tr.debugState.immediatePrimitiveMode = 0;
+}
+
+/* Source: CoDUOMP.exe 0x004e7b70..0x004e7b8c. Recovered from the executable
+ * gap; exact same-module Mac symbol RB_glVertex2i. */
+void RB_glVertex2i(int32_t x, int32_t y)
+{
+    RB_glVertex3f((float)x, (float)y, 0.0f);
+}
+
+/* Source: CoDUOMP.exe 0x004e7b90..0x004e7ba4. This emitted Windows helper is
+ * the two-float counterpart of RB_glVertex2i; its body supplies a zero Z
+ * coordinate to RB_glVertex3f. */
+void RB_glVertex2f(float x, float y)
+{
+    RB_glVertex3f(x, y, 0.0f);
+}
+
+/* Source: CoDUOMP.exe 0x004e7bb0..0x004e7bc1. The Windows register-carried
+ * body loads the two source floats and supplies a zero Z coordinate. */
+void RB_glVertex2fv(const vec2_t vertex)
+{
+    RB_glVertex3f(vertex[0], vertex[1], 0.0f);
+}
+
+/* Source: CoDUOMP.exe 0x004e7bd0..0x004e7c38.
+ * Name: exact same-module Mac symbol RB_glVertex3f. */
+void RB_glVertex3f(float x, float y, float z)
+{
+    rb_immediate_vertex_t *vertex;
+
+    if (tr.debugState.immediateVertexCount >=
+        tr.debugState.immediateVertexCapacity)
+        return;
+
+    vertex = &tr.debugState
+                  .immediateVertices[tr.debugState.immediateVertexCount];
+    vertex->color[0] = tr.debugState.immediateColor[0];
+    vertex->color[1] = tr.debugState.immediateColor[1];
+    vertex->color[2] = tr.debugState.immediateColor[2];
+    vertex->color[3] = tr.debugState.immediateColor[3];
+    vertex->texCoord[0] = tr.debugState.immediateTexCoord[0];
+    vertex->texCoord[1] = tr.debugState.immediateTexCoord[1];
+    vertex->xyz[0] = x;
+    vertex->xyz[1] = y;
+    vertex->xyz[2] = z;
+    ++tr.debugState.immediateVertexCount;
+}
+
+/* Source: CoDUOMP.exe 0x004e7c40..0x004e7c53. Recovered from the executable
+ * gap; exact same-module Mac symbol RB_glVertex3fv. */
+void RB_glVertex3fv(const vec3_t vertex)
+{
+    RB_glVertex3f(vertex[0], vertex[1], vertex[2]);
+}
+
+/* Source: CoDUOMP.exe 0x004e7c60..0x004e7c73. Recovered from the executable
+ * gap; exact same-module Mac symbol RB_glTexCoord2f. */
+void RB_glTexCoord2f(float s, float t)
+{
+    tr.debugState.immediateTexCoord[0] = s;
+    tr.debugState.immediateTexCoord[1] = t;
+}
+
+/* Source: CoDUOMP.exe 0x004e7c80..0x004e7c91. The Windows register-carried
+ * body is the vector form of RB_glTexCoord2f. */
+void RB_glTexCoord2fv(const vec2_t texCoord)
+{
+    tr.debugState.immediateTexCoord[0] = texCoord[0];
+    tr.debugState.immediateTexCoord[1] = texCoord[1];
+}
+
+/* Source: CoDUOMP.exe 0x004e7ca0..0x004e7ce3. Recovered from the executable
+ * gap; exact same-module Mac symbol RB_glColor3f. */
+void RB_glColor3f(float red, float green, float blue)
+{
+    tr.debugState.immediateColor[0] = RB_COLOR_BYTE(red);
+    tr.debugState.immediateColor[1] = RB_COLOR_BYTE(green);
+    tr.debugState.immediateColor[2] = RB_COLOR_BYTE(blue);
+    tr.debugState.immediateColor[3] = UINT8_MAX;
+}
+
+/* Source: CoDUOMP.exe 0x004e7cf0..0x004e7d40.
+ * Name: exact same-module Mac symbol RB_glColor4f. */
+void RB_glColor4f(float red, float green, float blue, float alpha)
+{
+    tr.debugState.immediateColor[0] = RB_COLOR_BYTE(red);
+    tr.debugState.immediateColor[1] = RB_COLOR_BYTE(green);
+    tr.debugState.immediateColor[2] = RB_COLOR_BYTE(blue);
+    tr.debugState.immediateColor[3] = RB_COLOR_BYTE(alpha);
+}
+
+/* Source: CoDUOMP.exe 0x004e7d50..0x004e7d8f. Recovered from the executable
+ * gap; exact same-module Mac symbol RB_glColor3fv. */
+void RB_glColor3fv(const vec3_t color)
+{
+    RB_glColor3f(color[0], color[1], color[2]);
+}
+
+/* Source: CoDUOMP.exe 0x004e7d90..0x004e7ddb. Recovered from the executable
+ * gap; exact same-module Mac symbol RB_glColor4fv. */
+void RB_glColor4fv(const vec4_t color)
+{
+    RB_glColor4f(color[0], color[1], color[2], color[3]);
+}
+
+/* Source: CoDUOMP.exe 0x004e7de0..0x004e7e05. Recovered from the executable
+ * gap; exact same-module Mac symbol RB_glLineWidth. */
+void RB_glLineWidth(float width)
+{
+    if (tr.debugState.immediateLineWidth == width)
+        return;
+
+    tr.debugState.immediateLineWidth = width;
+    qglLineWidth(width);
+}
+
+#undef RB_COLOR_BYTE

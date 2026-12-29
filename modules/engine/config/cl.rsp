@@ -1,0 +1,12 @@
+/nologo
+/showIncludes
+/TC
+/O2
+/GL
+/MT
+/Dinline=__inline
+/Iinclude
+/FIreference_engine_crt.h
+/Isrc/client/engine/bindings
+/Isrc/qcommon/bindings/default
+/Isrc

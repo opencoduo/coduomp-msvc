@@ -1,0 +1,11 @@
+/* Retail cgame cg_players translation unit: the module units in retail address order. */
+#include "client/cgame/entities/cg_addheadiconsprite.c"
+#include "client/cgame/entities/cg_addheadicon.c"
+#include "client/cgame/entities/cg_playershadow.c"
+#include "client/cgame/entities/cg_addplayerwatershadow.c"
+#include "client/cgame/vehicles/cg_playervehiclepositionandblend.c"
+#include "client/cgame/vehicles/cg_playerturretpositionandblend.c"
+#include "client/cgame/entities/player_entity.c"
+#include "client/cgame/entities/player_corpse_entity.c"
+#include "client/cgame/entities/cg_updateplayerdobj.c"
+#include "client/cgame/entities/cg_resetplayerentity.c"

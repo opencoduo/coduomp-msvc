@@ -1,0 +1,296 @@
+/* Built with /GS: retail Netchan_TransmitNextFragment 0x0044d590 and Netchan_Transmit 0x0044d790 load the security cookie. */
+#include "netchan.h"
+
+#include "net_text.h"
+#include "q_endian.h"
+#include "q_command.h"
+#include "q_cvar.h"
+#include "q_memory.h"
+#include "q_shared_types.h"
+#include "q_string.h"
+#include "qcommon_limits.h"
+
+#include <stdint.h>
+#include <string.h>
+
+enum {
+    NETCHAN_SEQUENCE_HEADER_BYTES = sizeof(int32_t),
+    NETCHAN_FIRST_OUTGOING_SEQUENCE = 1
+};
+
+#define FRAGMENT_BIT (1 << 31)
+
+void Com_Error(errorParm_t code, const char *format, ...);
+void Com_Printf(const char *format, ...);
+
+/* net_profileSocketNames is defined at the top of net_profile.c, the first
+ * piece of the net_chan unit. */
+
+/*
+ * Complete reliable-channel framing and fragment-reassembly subsystem.
+ * Windows and Linux agree on the record transitions, packet bytes, fragment
+ * limits, diagnostic gates, and profiling calls:
+ *
+ *   Netchan_Init
+ *     CoDUOMP.exe   0x0044d470..0x0044d529
+ *     coduo_lnxded  0x08083e5f..0x08083f56
+ *   Netchan_Setup
+ *     CoDUOMP.exe   0x0044d530..0x0044d58a
+ *     coduo_lnxded  0x08083f57..0x08083fcf
+ *   Netchan_TransmitNextFragment
+ *     CoDUOMP.exe   0x0044d590..0x0044d787
+ *     coduo_lnxded  0x08083fd0..0x080841cd
+ *   Netchan_Transmit
+ *     CoDUOMP.exe   0x0044d790..0x0044d96f
+ *     coduo_lnxded  0x080841ce..0x08084377
+ *   Netchan_Process
+ *     CoDUOMP.exe   0x0044d970..0x0044dd44
+ *     coduo_lnxded  0x08084378..0x08084801
+ *
+ * Windows's optimized fragment constructors inline MSG_Init's state setup;
+ * Linux calls MSG_Init.  Both call the net_chan unit's LittleLong static
+ * (Linux 0x08085130, retail body 0x0044cfe0, inlined) before rewriting the
+ * completed sequence dword.
+ */
+
+void Netchan_Init(int32_t port)
+{
+    showpackets = Cvar_Get("showpackets", "0", CVAR_TEMP);
+    showdrop = Cvar_Get("showdrop", "0", CVAR_TEMP);
+    qport = Cvar_Get(
+        "net_qport", va("%i", (int32_t)((uint32_t)port & UINT16_MAX)),
+        CVAR_INIT);
+    net_profile = Cvar_Get("net_profile", "0", CVAR_TEMP);
+    net_showprofile = Cvar_Get("net_showprofile", "0", CVAR_TEMP);
+    net_lanauthorize = Cvar_Get("net_lanauthorize", "0", CVAR_NONE);
+    Cmd_AddCommand("net_dumpprofile", Net_DumpProfile_f);
+}
+
+void Netchan_Setup(netsrc_t source, netchan_t *channel,
+                   netadr_t address, int32_t qport)
+{
+    memset(channel, 0, sizeof(*channel));
+    channel->sock = source;
+    channel->remoteAddress = address;
+    channel->qport = qport;
+    channel->incomingSequence = 0;
+    channel->outgoingSequence = NETCHAN_FIRST_OUTGOING_SEQUENCE;
+    NetProf_PrepProfiling(&channel->profile);
+}
+
+void Netchan_TransmitNextFragment(netchan_t *channel)
+{
+    msg_t message;
+    uint8_t packetData[NETCHAN_PACKET_BUFFER_SIZE];
+    int32_t fragmentLength;
+
+    NetProf_PrepProfiling(&channel->profile);
+    MSG_Init(&message, packetData, (int32_t)sizeof(packetData));
+    MSG_WriteLong(
+        &message,
+        (int32_t)((uint32_t)channel->outgoingSequence | UINT32_C(0x80000000)));
+    if (channel->sock == NS_CLIENT) {
+        MSG_WriteShort(&message, qport->integer);
+    }
+
+    fragmentLength = NETCHAN_FRAGMENT_SIZE;
+    if (channel->unsentFragmentStart + NETCHAN_FRAGMENT_SIZE >
+        channel->unsentLength) {
+        fragmentLength =
+            channel->unsentLength - channel->unsentFragmentStart;
+    }
+
+    MSG_WriteShort(&message, channel->unsentFragmentStart);
+    MSG_WriteShort(&message, fragmentLength);
+    MSG_WriteData(&message,
+                  channel->unsentBuffer + channel->unsentFragmentStart,
+                  fragmentLength);
+
+    NET_SendPacket(channel->sock, message.cursize, message.data,
+                   channel->remoteAddress);
+    NetProf_NewSendPacket(channel, message.cursize, qtrue);
+
+    if (showpackets->integer != 0) {
+        Com_Printf("%s send %4i : s=%i fragment=%i,%i\n",
+                   net_profileSocketNames[channel->sock], message.cursize,
+                   channel->outgoingSequence - 1,
+                   channel->unsentFragmentStart, fragmentLength);
+    }
+
+    channel->unsentFragmentStart += fragmentLength;
+    if (channel->unsentFragmentStart == channel->unsentLength &&
+        fragmentLength != NETCHAN_FRAGMENT_SIZE) {
+        /* Preserve this recovered boundary's validated input, state, and compatibility invariants. */
+        ++channel->outgoingSequence;
+        channel->unsentFragments = qfalse;
+    }
+}
+
+void Netchan_Transmit(netchan_t *channel, int32_t length,
+                      const void *data)
+{
+    msg_t message;
+    uint8_t packetData[NETCHAN_PACKET_BUFFER_SIZE];
+
+    /* Retail tests only the upper bound and continues after Com_Error
+     * (0x0044d7a8). */
+    if (length > MAX_MSGLEN)
+        Com_Error(ERR_DROP, "\x15" "Netchan_Transmit: length = %i", length);
+
+    channel->unsentFragmentStart = 0;
+    if (length >= NETCHAN_FRAGMENT_SIZE) {
+        channel->unsentFragments = qtrue;
+        channel->unsentLength = length;
+        Com_Memcpy(channel->unsentBuffer, data, length);
+        Netchan_TransmitNextFragment(channel);
+        return;
+    }
+
+    NetProf_PrepProfiling(&channel->profile);
+    MSG_Init(&message, packetData, (int32_t)sizeof(packetData));
+    MSG_WriteLong(&message, channel->outgoingSequence);
+    /* Preserve this recovered boundary's validated input, state, and compatibility invariants. */
+    ++channel->outgoingSequence;
+    if (channel->sock == NS_CLIENT) {
+        MSG_WriteShort(&message, qport->integer);
+    }
+    MSG_WriteData(&message, data, length);
+
+    NET_SendPacket(channel->sock, message.cursize, message.data,
+                   channel->remoteAddress);
+    NetProf_NewSendPacket(channel, message.cursize, qfalse);
+
+    if (showpackets->integer != 0) {
+        Com_Printf("%s send %4i : s=%i ack=%i\n",
+                   net_profileSocketNames[channel->sock], message.cursize,
+                   channel->outgoingSequence - 1,
+                   channel->incomingSequence);
+    }
+}
+
+qboolean Netchan_Process(netchan_t *chan, msg_t *msg)
+{
+    int sequence;
+    int qport;
+    int fragmentStart, fragmentLength;
+    qboolean fragmented;
+
+    NetProf_PrepProfiling(&chan->profile);
+
+    /* get sequence numbers */
+    MSG_BeginReading(msg);
+    sequence = MSG_ReadLong(msg);
+
+    /* check for fragment information */
+    if (sequence & FRAGMENT_BIT) {
+        sequence &= ~FRAGMENT_BIT;
+        fragmented = qtrue;
+    } else {
+        fragmented = qfalse;
+    }
+
+    /* read the qport if we are a server */
+    if (chan->sock == NS_SERVER) {
+        qport = MSG_ReadShort(msg);
+    }
+
+    /* read the fragment information */
+    if (fragmented) {
+        fragmentStart = MSG_ReadShort(msg);
+        fragmentLength = MSG_ReadShort(msg);
+    } else {
+        fragmentStart = 0; /* stop warning message */
+        fragmentLength = 0;
+    }
+
+    NetProf_NewRecievePacket(chan, msg->cursize, fragmented);
+
+    if (showpackets->integer) {
+        if (fragmented) {
+            Com_Printf("%s recv %4i : s=%i fragment=%i,%i\n", net_profileSocketNames[chan->sock], msg->cursize, sequence, fragmentStart, fragmentLength);
+        } else {
+            Com_Printf("%s recv %4i : s=%i\n", net_profileSocketNames[chan->sock], msg->cursize, sequence);
+        }
+    }
+
+    /* discard out of order or duplicated packets */
+    if (sequence <= chan->incomingSequence) {
+        if (showdrop->integer || showpackets->integer) {
+            Com_Printf("%s:Out of order packet %i at %i\n", NET_AdrToString(chan->remoteAddress), sequence, chan->incomingSequence);
+        }
+        return qfalse;
+    }
+
+    /* dropped packets don't keep the message from being used */
+    chan->dropped = sequence - (chan->incomingSequence + 1);
+    if (chan->dropped > 0) {
+        if (showdrop->integer || showpackets->integer) {
+            Com_Printf("%s:Dropped %i packets at %i\n", NET_AdrToString(chan->remoteAddress), chan->dropped, sequence);
+        }
+    }
+
+    /* if this is the final framgent of a reliable message, bump incoming
+     * sequence number */
+    if (fragmented) {
+        /* make sure we add the fragments in correct order; either a packet
+         * was dropped, or we received this one too soon */
+        if (sequence != chan->fragmentSequence) {
+            chan->fragmentSequence = sequence;
+            chan->fragmentLength = 0;
+        }
+
+        /* if we missed a fragment, dump the message */
+        if (fragmentStart != chan->fragmentLength) {
+            if (showdrop->integer || showpackets->integer) {
+                /* The original call supplies sequence as an unused extra vararg. */
+                Com_Printf("%s:Dropped a message fragment\n", NET_AdrToString(chan->remoteAddress), sequence);
+            }
+            /* we can still keep the part that we have so far, so we don't
+             * need to clear chan->fragmentLength */
+            return qfalse;
+        }
+
+        /* copy the fragment to the fragment buffer; the buffer bound is an
+         * unsigned sizeof comparison in both i386 bodies */
+        if (fragmentLength < 0 || msg->readcount + fragmentLength > msg->cursize ||
+            chan->fragmentLength + fragmentLength > sizeof(chan->fragmentBuffer)) {
+            if (showdrop->integer || showpackets->integer) {
+                Com_Printf("%s:illegal fragment length\n", NET_AdrToString(chan->remoteAddress));
+            }
+            return qfalse;
+        }
+
+        memcpy(chan->fragmentBuffer + chan->fragmentLength, msg->data + msg->readcount, fragmentLength);
+
+        chan->fragmentLength += fragmentLength;
+
+        /* if this wasn't the last fragment, don't process anything */
+        if (fragmentLength == NETCHAN_FRAGMENT_SIZE) {
+            return qfalse;
+        }
+
+        if (chan->fragmentLength > msg->maxsize) {
+            Com_Printf("%s:fragmentLength %i > msg->maxsize\n", NET_AdrToString(chan->remoteAddress), chan->fragmentLength);
+            return qfalse;
+        }
+
+        /* copy the full message over the partial fragment; make sure the
+         * sequence number is still there */
+        *(int *)msg->data = LittleLong(sequence);
+
+        memcpy(msg->data + 4, chan->fragmentBuffer, chan->fragmentLength);
+        msg->cursize = chan->fragmentLength + 4;
+        chan->fragmentLength = 0;
+        MSG_BeginReading(msg);
+        /* Retail returns without storing incomingSequence for a completed
+         * fragmented message (0x0044dcce..0x0044dcd3). */
+        MSG_ReadLong(msg);
+
+        return qtrue;
+    }
+
+    /* the message can now be read from the current message pointer */
+    chan->incomingSequence = sequence;
+
+    return qtrue;
+}

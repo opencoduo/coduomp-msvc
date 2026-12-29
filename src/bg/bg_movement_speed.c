@@ -1,0 +1,34 @@
+#include <math.h>
+#include <float.h>
+#include "bg_movement.h"
+
+#include <stdint.h>
+
+#pragma intrinsic(sqrt)
+
+
+enum {
+    BG_LADDER_JUMP_SPEED_DELAY = 500
+};
+
+/*
+ * The Windows cgame/game bodies are instruction-identical apart from the
+ * relocated zero constant: uo_cgame_mp_x86.dll 0x3000e7d0 and
+ * uo_game_mp_x86.dll 0x2000e580.  Both receive playerState_t directly and
+ * return the live PC=53 FSQRT result in ST0.
+ *
+ * Linux game RVA 0x0002e2c7 has the same branches and player-state offsets,
+ * but passes a binary64 squared-speed sum through glibc sqrt and stores the
+ * public result as binary32.  The native compiler supplies that boundary.
+ */
+float BG_GetSpeed(const playerState_t *ps, int32_t time)
+{
+    if ((ps->playerStateFlags & PMF_LADDER) != 0) {
+        if (time - ps->lastJumpCommandTime < BG_LADDER_JUMP_SPEED_DELAY) {
+            return 0.0f;
+        }
+        return ps->velocity[2];
+    }
+
+    return sqrt((double)(ps->velocity[0] * ps->velocity[0] + ps->velocity[1] * ps->velocity[1]));
+}

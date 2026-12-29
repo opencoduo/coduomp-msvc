@@ -1,0 +1,11 @@
+/nologo
+/DLL
+/LTCG
+/DEBUG
+/MACHINE:X86
+/BASE:0x30000000
+/FILEALIGN:4096
+/SUBSYSTEM:WINDOWS,4.0
+/DEF:modules/cgame/config/cgame.def
+/OPT:NOREF
+/SAFESEH

@@ -1,0 +1,10 @@
+/* Retail cgame cg_event translation unit: the module units in retail address order. */
+#include "client/cgame/hud/cg_obituary.c"
+#include "client/cgame/weapons/cg_setselectedweapon.c"
+#include "client/cgame/sound/cg_playgearrattlesound.c"
+#include "client/cgame/effects/cg_playfx.c"
+#include "client/cgame/effects/cg_playfxontag.c"
+#include "client/cgame/entities/cg_entityevent.c"
+#include "client/cgame/entities/cg_entitypreevent.c"
+#include "client/cgame/entities/cg_checkevents.c"
+#include "client/cgame/entities/cg_checkpreevents.c"

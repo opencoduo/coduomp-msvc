@@ -1,0 +1,32 @@
+#include "../module/ui_functions.h"
+
+// Source: uo_ui_mp_x86.dll 0x40007a60..0x40007b26
+// Same-module PPC role: UI_DrawHandlePic.
+void UI_DrawHandlePic(float x, float y, float width, float height,
+                      qhandle_t shader)
+{
+    float s0;
+    float s1;
+    float t0;
+    float t1;
+
+    if (width < 0.0f) {
+        width = -width;
+        s0 = 1.0f;
+        s1 = 0.0f;
+    } else {
+        s0 = 0.0f;
+        s1 = 1.0f;
+    }
+    if (height < 0.0f) {
+        height = -height;
+        t0 = 1.0f;
+        t1 = 0.0f;
+    } else {
+        t0 = 0.0f;
+        t1 = 1.0f;
+    }
+
+    UI_AdjustFrom640(&x, &y, &width, &height);
+    trap_R_DrawStretchPic(x, y, width, height, s0, t0, s1, t1, shader);
+}

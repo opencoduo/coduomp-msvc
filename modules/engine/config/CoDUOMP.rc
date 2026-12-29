@@ -1,0 +1,9 @@
+// Retail CoDUOMP.exe .rsrc (0x04a3e000, 0xde8 bytes): one 32x32 24-bit icon (RT_ICON 1, group
+// RT_GROUP_ICON 133) and string 1, all LANG_ENGLISH/SUBLANG_ENGLISH_US. tools/rsrc-coff.py compiles
+// this subset; the icon image is retail data kept under $(RESOURCE_DIR), not in this tree.
+LANGUAGE 9, 1
+133 ICON "CoDUOMP.ico"
+STRINGTABLE
+BEGIN
+    1 "Call of Duty"
+END
