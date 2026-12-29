@@ -5,7 +5,7 @@ MAP_NAME := uo_cgame_mp_x86.map
 # original path (record at 0x3007fdf8) in the toolkit's wine prefix (Makefile PDB_ORIGINAL_DIR).
 PDB_NAME := cgame_mp.pdb
 PDB_ORIGINAL_DIR := c:\Projects\Cod\Src\ReleaseShip_mp
-# SHA-256 of the original file: 06bbb23ad398949bc081235b5d533486e18e0a598418f7301d64138b781d7e1b
+ORIGINAL_SHA256 := 06bbb23ad398949bc081235b5d533486e18e0a598418f7301d64138b781d7e1b
 # Starting link settings copied from game (same import set: KERNEL32, USER32, GDI32).
 LINK_INPUTS := $(MODULE_DIR)/config/cgame.def
 # Import libraries in VC project default order (kernel32, user32, gdi32), as

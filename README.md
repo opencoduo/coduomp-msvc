@@ -1,15 +1,15 @@
 # coduomp-msvc
 
-A binary-matching reconstruction of the Call of Duty: United Offensive 1.51 multiplayer executable and DLLs for Windows. Compiled with Microsoft Visual C++ 7.1 (compiler 13.10.3077, linker 7.10.3077, from Visual C++ Toolkit 2003), every catalogued function is byte-identical to the original.
+A binary-matching reconstruction of the Call of Duty: United Offensive 1.51 multiplayer executable and DLLs for Windows. Compiled with Microsoft Visual C++ 7.1 (compiler 13.10.3077, linker 7.10.3077, from Visual C++ Toolkit 2003), it builds files with the same SHA-256 as the originals.
 
-| Module | Output |
-|---|---|
-| `engine` | `CoDUOMP.exe` |
-| `cgame` | `uo_cgame_mp_x86.dll` |
-| `game` | `uo_game_mp_x86.dll` |
-| `ui` | `uo_ui_mp_x86.dll` |
+| Module | Output | SHA-256 |
+|---|---|---|
+| `engine` | `CoDUOMP.exe` | `64a5aab259160324078fb5f13f835d26128ba2c3c19d104a493f228434d9d205` |
+| `cgame` | `uo_cgame_mp_x86.dll` | `06bbb23ad398949bc081235b5d533486e18e0a598418f7301d64138b781d7e1b` |
+| `game` | `uo_game_mp_x86.dll` | `9ad513d1a6c0b19711a1c1c2051560c723f92b2ba583bdc3604ffc1ccc9fbfd3` |
+| `ui` | `uo_ui_mp_x86.dll` | `75638ba8a57261a0a6261ca64aba74db5c3724b1b96fd297603b99066e4caa07` |
 
-The built files are the same size as the originals but not identical: a few hundred bytes of build metadata, such as timestamps and debug IDs, differ.
+All code, data, relocations and resources come from the compiler and linker. The last build step then writes in the original build's metadata, which source code can't reproduce: timestamps, the random debug ID, the linker's hidden tool-version header and its padding, and 17 import hints in the engine. The values are listed in `modules/<module>/config/image.txt`.
 
 ## Building
 
@@ -41,7 +41,7 @@ make modules MSVC=/path/to/toolkit/bin/msvc
 make -j4 MODULE=game MSVC=/path/to/toolkit/bin/msvc
 ```
 
-Output goes to `build/<module>/`.
+The finished files go to `build/<module>/final/`, and the build reports whether each one is identical to the original. The linker's own output, before the metadata step, is in `build/<module>/` with its map and PDB.
 
 ## Third-party code
 

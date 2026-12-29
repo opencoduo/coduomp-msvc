@@ -6,7 +6,7 @@ PDB_NAME := CoDMP.pdb
 # The original CodeView path (a 0x53-byte record at 0x005bd988, so .rdata$r starts at 0x005bd9dc). The
 # link writes the PDB at this exact path in the toolkit's wine prefix (Makefile PDB_ORIGINAL_DIR).
 PDB_ORIGINAL_DIR := c:\Projects\Cod\Src\CompileBin\mp\ReleaseShip_mp
-# SHA-256 of the original file: 64a5aab259160324078fb5f13f835d26128ba2c3c19d104a493f228434d9d205
+ORIGINAL_SHA256 := 64a5aab259160324078fb5f13f835d26128ba2c3c19d104a493f228434d9d205
 # Period SDKs: DirectX before the Platform
 # SDK, as the DirectX SDK installs itself; the compiler's CRT headers come last.
 # Khronos glext.h/wglext.h are a provisional stand-in for the period copies.

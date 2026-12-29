@@ -7,6 +7,10 @@
 static char *ui_arenaInfos[UI_MAX_ARENA_INFOS];
 static int32_t ui_arenaInfoCount;
 
+/* Placeholder for an unidentified original buffer: retail reserves 248 zeroed bytes at 0x4023b400
+ * that nothing references. The name is not original. */
+uint8_t ui_unreferenced_4023b400[248];
+
 #include "client/ui/common/ui_parse_infos.c"
 #include "client/ui/common/ui_load_arenas_from_file.c"
 #include "client/ui/common/ui_load_arenas.c"

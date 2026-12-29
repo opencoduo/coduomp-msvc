@@ -21,6 +21,7 @@ WIN32_IMPORT_LIB_DIR ?= /usr/i686-w64-mingw32/lib
 SHA256 ?= sha256sum
 OBJECTS := $(foreach s,$(SOURCES),$(BUILD_DIR)/$(basename $(s)).obj)
 OUTPUT := $(BUILD_DIR)/$(TARGET)
+FINAL := $(BUILD_DIR)/final/$(TARGET)
 MAP := $(BUILD_DIR)/$(MAP_NAME)
 PDB := $(BUILD_DIR)/$(PDB_NAME)
 RSP := $(BUILD_DIR)/link.rsp
@@ -45,7 +46,7 @@ ifeq ($(strip $(SOURCES)),)
 all:
 	@echo "Module $(MODULE) has no source units." >&2; exit 1
 else
-all: $(OUTPUT)
+all: $(OUTPUT) $(FINAL)
 endif
 
 # Builds every module, one after another: they share the toolkit's wine prefix.
@@ -90,6 +91,13 @@ $(OUTPUT): $(LINK_DEPENDENCIES) | require-host
 	$(call link_image,$(OUTPUT),$(MAP),$(PDB),$(RSP),$(BUILD_DIR)/link.log,)
 	@printf 'Complete %s linked from %s project source units.\n' '$(TARGET)' '$(words $(SOURCES))' > "$(BUILD_DIR)/build-status.txt"
 	@echo "LINKED $(OUTPUT)"
+
+# The finished file: the linked image with the original build's timestamps, debug ID, Rich header and
+# import hints (config/image.txt; see tools/finish-image.py), then checked against the original's hash.
+$(FINAL): $(OUTPUT) $(MODULE_DIR)/config/image.txt tools/finish-image.py
+	@mkdir -p "$(@D)"
+	@python3 tools/finish-image.py $(MODULE_DIR)/config/image.txt "$(OUTPUT)" "$@"
+	@if printf '%s  %s\n' $(ORIGINAL_SHA256) "$@" | $(SHA256) -c - > /dev/null 2>&1; then echo "FINAL $@ (identical to the original)"; else echo "FINAL $@ (differs from the original)"; fi
 
 dependencies:
 	@for object in $(OBJECTS); do if test -f "$$object.log"; then awk -v target="$$object" -v root="$(CURDIR)/" -f tools/dependencies.awk "$$object.log" > "$$object.d"; fi; done

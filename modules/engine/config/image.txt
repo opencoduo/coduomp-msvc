@@ -1,0 +1,33 @@
+# Build metadata of the original CoDUOMP.exe, written after linking by tools/finish-image.py.
+timestamp 2004-12-07T04:36:16Z
+debug-id c9bda2c0-1170-4e17-b0c6-018e360dade5 1
+pe-offset 0x110
+rich 0x60 3077 13   # C++ objects
+rich 0x69 2067 16   # alias objects
+rich 0x0f 3077 48   # MASM objects
+rich 0x5d 2067 2    # import library
+rich 0x19 9210 4    # import library
+rich 0x5f 3077 286  # C objects
+rich 0x5d 3077 2    # import library
+rich 0x5d 2179 11   # import library
+rich 0x01 0    308  # import records
+rich 0x63 3077 188  # C objects, whole-program optimised
+rich 0x5e 3052 1    # resource object
+rich 0x5a 3077 1    # linker
+hint user32.dll MapVirtualKeyA 469
+hint user32.dll KillTimer 436
+hint user32.dll MoveWindow 491
+hint user32.dll MessageBoxA 478
+hint user32.dll OpenClipboard 501
+hint user32.dll PeekMessageA 511
+hint user32.dll wsprintfA 726
+hint user32.dll LoadCursorA 441
+hint user32.dll LoadImageA 447
+hint user32.dll LoadIconA 445
+hint user32.dll PostQuitMessage 515
+hint advapi32.dll RegCreateKeyA 460
+hint advapi32.dll RegSetValueExA 505
+hint advapi32.dll RegQueryValueExA 492
+hint advapi32.dll RegOpenKeyA 481
+hint advapi32.dll RegCloseKey 457
+hint shell32.dll ShellExecuteA 262

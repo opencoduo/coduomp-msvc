@@ -5,7 +5,7 @@ MAP_NAME := uo_game_mp_x86.map
 # the original path (record at 0x20080df8) in the toolkit's wine prefix (Makefile PDB_ORIGINAL_DIR).
 PDB_NAME := game_mp_x86.pdb
 PDB_ORIGINAL_DIR := g:\game\main
-# SHA-256 of the original file: 9ad513d1a6c0b19711a1c1c2051560c723f92b2ba583bdc3604ffc1ccc9fbfd3
+ORIGINAL_SHA256 := 9ad513d1a6c0b19711a1c1c2051560c723f92b2ba583bdc3604ffc1ccc9fbfd3
 LINK_INPUTS := $(MODULE_DIR)/config/game.def
 # Import libraries in VC project default order (kernel32, user32, gdi32), as
 # retail: the toolkit's own kernel32.lib (LIB path; retail's KERNEL32 hints and

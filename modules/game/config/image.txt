@@ -1,0 +1,15 @@
+# Build metadata of the original uo_game_mp_x86.dll, written after linking by tools/finish-image.py.
+timestamp 2005-01-10T22:32:38Z
+export-timestamp 2005-01-10T22:32:33Z
+debug-id 159b3eb1-e582-47b2-96b8-d0129cc47be2 4
+pe-offset 0xf0
+rich 0x69 2067 2    # alias objects
+rich 0x60 3077 2    # C++ objects
+rich 0x0f 3077 41   # MASM objects
+rich 0x5f 3077 130  # C objects
+rich 0x5d 2067 2    # import library
+rich 0x5d 2179 5    # import library
+rich 0x01 0    87   # import records
+rich 0x63 3077 37   # C objects, whole-program optimised
+rich 0x5c 3077 1    # exports
+rich 0x5a 3077 1    # linker

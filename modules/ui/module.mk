@@ -5,7 +5,7 @@ MAP_NAME := uo_ui_mp_x86.map
 # original path (record at 0x40039458) in the toolkit's wine prefix (Makefile PDB_ORIGINAL_DIR).
 PDB_NAME := ui_mp.pdb
 PDB_ORIGINAL_DIR := c:\Projects\Cod\Src\CompileBin\mp\ui_mp\ReleaseShip_mp
-# SHA-256 of the original file: 75638ba8a57261a0a6261ca64aba74db5c3724b1b96fd297603b99066e4caa07
+ORIGINAL_SHA256 := 75638ba8a57261a0a6261ca64aba74db5c3724b1b96fd297603b99066e4caa07
 # Starting link settings copied from cgame (same import set: KERNEL32, USER32, GDI32).
 LINK_INPUTS := $(MODULE_DIR)/config/ui.def
 # Import libraries in VC project default order (kernel32, user32, gdi32), as
